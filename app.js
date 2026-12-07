@@ -619,7 +619,7 @@ function hydrateUi() {
     }
 
     if (userEmail && typeof emailjs !== "undefined") {
-      emailjs.send("ВАШ_SERVICE_ID", "ВАШ_TEMPLATE_ID", {
+      emailjs.send("service_pcfvckb", "xZD2IaDY_9FIp5rzF", {
         user_name: userName,
         user_email: userEmail,
         shop_url: window.location.origin
