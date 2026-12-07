@@ -602,13 +602,45 @@ function hydrateUi() {
   }));
   document.getElementById("adminStatusFilter").addEventListener("change", renderAdmin);
 
-  document.getElementById("profileForm").addEventListener("submit", (event) => {
+    document.getElementById("profileForm").addEventListener("submit", (event) => {
     event.preventDefault();
-    const button = event.target.querySelector(".account-save");
-    if (!button) return;
-    button.disabled = true;
-    button.textContent = "Сохранено";
+    const form = event.target;
+    const button = form.querySelector(".account-save");
+    
+    // Собираем имя и почту из полей формы
+    const inputs = form.querySelectorAll("input");
+    const userName = inputs[0]?.value || "Клиент"; // Поле "Имя" (первый input)
+    const emailInput = form.querySelector('input[type="email"]') || inputs[3]; // Поле "Почта"
+    const userEmail = emailInput?.value;
+
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Сохранение...";
+    }
+
+    if (userEmail && typeof emailjs !== "undefined") {
+      emailjs.send("ВАШ_SERVICE_ID", "ВАШ_TEMPLATE_ID", {
+        user_name: userName,
+        user_email: userEmail,
+        shop_url: window.location.origin
+      })
+      .then(() => {
+        console.log("Письмо успешно отправлено на", userEmail);
+        if (button) button.textContent = "Сохранено";
+      })
+      .catch((error) => {
+        console.error("Ошибка EmailJS:", error);
+        if (button) {
+          button.disabled = false;
+          button.textContent = "Ошибка отправки";
+        }
+      });
+    } else {
+      console.warn("EmailJS не подключен или не указан email");
+      if (button) button.textContent = "Сохранено";
+    }
   });
+
 
   const bindMobileMenu = (buttonId, navId) => {
     const button = document.getElementById(buttonId);
