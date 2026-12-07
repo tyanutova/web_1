@@ -546,6 +546,68 @@ async function loadFromSupabase() {
   }
 }
 
+/* ---------- EmailJS ---------- */
+const EMAILJS_PUBLIC_KEY = "xZD2IaDY_9FIp5rzF";
+const EMAILJS_SERVICE_ID = "service_pcfvckb";
+const EMAILJS_TEMPLATE_ID = "template_ff5ldfb";
+
+function loadEmailJs() {
+  if (typeof window.emailjs !== "undefined") return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js";
+    script.onload = resolve;
+    script.onerror = () => reject(new Error("Не удалось загрузить библиотеку EmailJS"));
+    document.head.appendChild(script);
+  });
+}
+
+function bindProfileForm() {
+  const profileForm = document.getElementById("profileForm");
+  if (!profileForm) return;
+
+  profileForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = profileForm.querySelector(".account-save");
+
+    const firstName = document.getElementById("profileFirstName")?.value.trim() || "";
+    const lastName = document.getElementById("profileLastName")?.value.trim() || "";
+    const userName = `${firstName} ${lastName}`.trim() || "Клиент";
+    const userEmail = document.getElementById("profileEmail")?.value.trim() || "";
+
+    if (!userEmail) {
+      alert("Введите email!");
+      return;
+    }
+
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Отправка...";
+    }
+
+    try {
+      await loadEmailJs();
+      window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+      await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+        user_name: userName,
+        user_email: userEmail,
+        shop_url: window.location.origin
+      });
+
+      alert("Успешно! Письмо отправлено на " + userEmail);
+      if (button) button.textContent = "Сохранено";
+    } catch (error) {
+      console.error("Ошибка EmailJS:", error);
+      alert("Ошибка отправки: " + (error.text || error.message || JSON.stringify(error)));
+      if (button) {
+        button.disabled = false;
+        button.textContent = "Сохранить";
+      }
+    }
+  });
+}
+
 function hydrateUi() {
   const brandSelect = document.getElementById("brandFilter");
   brandSelect.innerHTML = `<option value="all">Все бренды</option>`;
@@ -602,75 +664,7 @@ function hydrateUi() {
   }));
   document.getElementById("adminStatusFilter").addEventListener("change", renderAdmin);
 
-     // ВПИШИТЕ СВОИ ДАННЫЕ В КАВЫЧКАХ:
-  const EMAILJS_PUBLIC_KEY = "xZD2IaDY_9FIp5rzF";
-  const EMAILJS_SERVICE_ID = "service_pcfvckb";
-  const EMAILJS_TEMPLATE_ID = "template_ff5ldfb";
-
-  document.getElementById("profileForm").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const form = event.target;
-    const button = form.querySelector(".account-save");
-
-    const inputs = form.querySelectorAll("input");
-    const userName = inputs[0]?.value || "Клиент";
-    const emailInput = form.querySelector('input[type="email"]') || inputs[3];
-    const userEmail = emailInput?.value;
-
-    if (!userEmail) {
-      alert("Введите email!");
-      return;
-    }
-
-    if (button) {
-      button.disabled = true;
-      button.textContent = "Отправка...";
-    }
-
-    try {
-      // Динамически загружаем библиотеку EmailJS
-      if (typeof window.emailjs === "undefined") {
-        await new Promise((resolve, reject) => {
-          const script = document.createElement("script");
-          script.src = "https://" + "cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js";
-          script.onload = resolve;
-          script.onerror = () => reject(new Error("Не удалось загрузить библиотеку EmailJS"));
-          document.head.appendChild(script);
-        });
-        window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
-      }
-
-      // Отправляем письмо
-      const response = await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-        user_name: userName,
-        user_email: userEmail,
-        shop_url: window.location.origin
-      });
-
-      alert("Успешно! Письмо отправлено на " + userEmail);
-      if (button) button.textContent = "Сохранено";
-    } catch (error) {
-      alert("Ошибка отправки: " + (error.text || error.message || JSON.stringify(error)));
-      if (button) {
-        button.disabled = false;
-        button.textContent = "Сохранить";
-      }
-    }
-  });
-
-      .catch((error) => {
-        console.error("Ошибка EmailJS:", error);
-        if (button) {
-          button.disabled = false;
-          button.textContent = "Ошибка отправки";
-        }
-      });
-    } else {
-      console.warn("EmailJS не подключен или не указан email");
-      if (button) button.textContent = "Сохранено";
-    }
-  });
-
+  bindProfileForm();
 
   const bindMobileMenu = (buttonId, navId) => {
     const button = document.getElementById(buttonId);
