@@ -8,8 +8,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-
-
 </head>
 <body>
 <a class="skip-link" href="#main-content">Перейти к контенту</a>
@@ -368,17 +366,11 @@
   </div>
 </footer>
 
-<script src="https://jsdelivr.net"></script>
-
-<script type="text/javascript">
-  (function() {
-    emailjs.init({
-      publicKey: "xZD2IaDY_9FIp5rzF", 
-    });
-  })();
+<!-- EmailJS SDK (правильный адрес библиотеки) -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+  emailjs.init({ publicKey: "xZD2IaDY_9FIp5rzF" });
 </script>
-
-
 
 <script src="./config.js"></script>
 <script src="app.js"></script>
