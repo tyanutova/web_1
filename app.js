@@ -602,32 +602,62 @@ function hydrateUi() {
   }));
   document.getElementById("adminStatusFilter").addEventListener("change", renderAdmin);
 
-    document.getElementById("profileForm").addEventListener("submit", (event) => {
+     // ВПИШИТЕ СВОИ ДАННЫЕ В КАВЫЧКАХ:
+  const EMAILJS_PUBLIC_KEY = "xZD2IaDY_9FIp5rzF";
+  const EMAILJS_SERVICE_ID = "service_pcfvckb";
+  const EMAILJS_TEMPLATE_ID = "template_ff5ldfb";
+
+  document.getElementById("profileForm").addEventListener("submit", async (event) => {
     event.preventDefault();
     const form = event.target;
     const button = form.querySelector(".account-save");
-    
-    // Собираем имя и почту из полей формы
+
     const inputs = form.querySelectorAll("input");
-    const userName = inputs[0]?.value || "Клиент"; // Поле "Имя" (первый input)
-    const emailInput = form.querySelector('input[type="email"]') || inputs[3]; // Поле "Почта"
+    const userName = inputs[0]?.value || "Клиент";
+    const emailInput = form.querySelector('input[type="email"]') || inputs[3];
     const userEmail = emailInput?.value;
+
+    if (!userEmail) {
+      alert("Введите email!");
+      return;
+    }
 
     if (button) {
       button.disabled = true;
-      button.textContent = "Сохранение...";
+      button.textContent = "Отправка...";
     }
 
-    if (userEmail && typeof emailjs !== "undefined") {
-      emailjs.send("service_pcfvckb", "xZD2IaDY_9FIp5rzF", {
+    try {
+      // Динамически загружаем библиотеку EmailJS
+      if (typeof window.emailjs === "undefined") {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "https://" + "cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js";
+          script.onload = resolve;
+          script.onerror = () => reject(new Error("Не удалось загрузить библиотеку EmailJS"));
+          document.head.appendChild(script);
+        });
+        window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+      }
+
+      // Отправляем письмо
+      const response = await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
         user_name: userName,
         user_email: userEmail,
         shop_url: window.location.origin
-      })
-      .then(() => {
-        console.log("Письмо успешно отправлено на", userEmail);
-        if (button) button.textContent = "Сохранено";
-      })
+      });
+
+      alert("Успешно! Письмо отправлено на " + userEmail);
+      if (button) button.textContent = "Сохранено";
+    } catch (error) {
+      alert("Ошибка отправки: " + (error.text || error.message || JSON.stringify(error)));
+      if (button) {
+        button.disabled = false;
+        button.textContent = "Сохранить";
+      }
+    }
+  });
+
       .catch((error) => {
         console.error("Ошибка EmailJS:", error);
         if (button) {
